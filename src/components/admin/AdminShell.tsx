@@ -26,8 +26,8 @@ const navigation = [
     label: '콘텐츠',
     items: [
       { href: '/admin/site', label: '사이트', icon: Globe },
-      { href: '/admin/projects', label: '프로젝트', icon: FolderOpen },
-      { href: '/admin/experiences', label: '경험', icon: BriefcaseBusiness },
+      { href: '/admin/projects', label: '프로젝트 · 업무 경험', icon: FolderOpen },
+      { href: '/admin/experiences', label: '홈 타임라인', icon: BriefcaseBusiness },
       { href: '/admin/tech-groups', label: '기술 스택', icon: Layers },
     ],
   },
@@ -68,7 +68,14 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
                     className="admin-nav-link"
                   >
                     <Icon size={18} aria-hidden="true" />
-                    {label}
+                    {href === '/admin/projects' ? (
+                      <>
+                        <span className="md:hidden">프로젝트·업무</span>
+                        <span className="hidden md:inline">{label}</span>
+                      </>
+                    ) : (
+                      label
+                    )}
                   </Link>
                 );
               })}

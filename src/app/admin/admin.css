@@ -245,6 +245,60 @@ html:has(.admin-root) {
   border-top: 1px solid var(--admin-border);
   border-radius: 0;
 }
+.admin-work-content,
+.admin-work-disclosure {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.admin-work-content,
+.admin-work-disclosure-content {
+  display: grid;
+  gap: 0.75rem;
+}
+.admin-work-disclosure {
+  border: 1px solid var(--admin-border);
+  border-radius: 0.875rem;
+  background: #fff;
+}
+.admin-work-disclosure > summary {
+  padding: 0.875rem 1rem;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-weight: 650;
+}
+.admin-work-disclosure-content {
+  padding: 0 1rem 1rem;
+}
+.admin-work-disclosure .admin-work-group,
+.admin-work-disclosure .admin-array-item {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.admin-work-disclosure .admin-work-group {
+  margin: 0;
+}
+.admin-work-disclosure .admin-work-disclosure {
+  border: 0;
+  border-top: 1px solid var(--admin-border);
+  border-radius: 0;
+}
+.admin-work-disclosure .admin-work-disclosure > summary {
+  padding-inline: 0;
+  color: var(--admin-muted);
+  font-weight: 550;
+}
+.admin-work-disclosure .admin-work-disclosure-content .admin-work-disclosure-content {
+  padding: 0;
+}
+.admin-work-disclosure :is(input, textarea, summary) {
+  scroll-margin-bottom: 8rem;
+}
+.admin-work-disclosure textarea {
+  min-height: 9rem;
+  line-height: 1.75;
+}
 .admin-item-label {
   color: var(--admin-muted);
   font-size: 0.75rem;
@@ -357,6 +411,33 @@ textarea.admin-input {
 .admin-narrow {
   width: 100%;
   max-width: 34rem;
+}
+.admin-sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  background: #e9eef5;
+  border-radius: 0.875rem;
+}
+.admin-sections button {
+  flex: 1 0 auto;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.625rem;
+  color: var(--admin-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-sections button:hover {
+  color: var(--admin-text);
+}
+.admin-sections button[aria-pressed='true'] {
+  background: white;
+  color: var(--admin-accent);
+  box-shadow: 0 1px 4px rgb(29 36 51 / 12%);
+}
+.admin-editor :is(input, textarea, select) {
+  scroll-margin-block: 5rem 10rem;
 }
 .admin-savebar {
   position: sticky;
@@ -631,22 +712,23 @@ textarea.admin-input {
     padding: 0;
   }
   .admin-nav {
-    display: flex;
-    overflow-x: auto;
-    gap: 0.75rem;
-    margin-top: 1.25rem;
-    padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    margin-top: 1rem;
   }
   .admin-nav-group {
-    display: flex;
-    gap: 0.25rem;
+    display: contents;
   }
-  .admin-nav-label {
+  .admin-nav-label,
+  .admin-nav-link svg {
     display: none;
   }
   .admin-nav-link {
-    gap: 0.5rem;
-    padding: 0.625rem 0.75rem;
+    justify-content: center;
+    padding: 0.625rem 0;
+    font-size: 0.8125rem;
+    min-height: 2.75rem;
   }
   .admin-account {
     display: flex;
@@ -679,12 +761,22 @@ textarea.admin-input {
   .admin-login-card {
     padding: 1.75rem 1.5rem;
   }
+  .admin-sections {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-sections button {
+    padding: 0.625rem 0.25rem;
+  }
   .admin-savebar {
     bottom: max(0.5rem, env(safe-area-inset-bottom));
     padding: 0.875rem;
   }
+  .admin-savebar > [role='alert'] {
+    flex-basis: 100%;
+  }
   .admin-savebar > button {
-    width: 100%;
+    flex: 1 0 auto;
   }
   .admin-content-row {
     gap: 0.75rem;

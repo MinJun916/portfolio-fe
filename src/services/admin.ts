@@ -1,3 +1,5 @@
+import axios from 'axios';
+
 import { api, unwrap } from '@/lib/api';
 
 import type {
@@ -20,7 +22,16 @@ export const authService = {
 };
 
 export const contentService = {
-  site: async () => unwrap((await api.get<ApiResponse<Site>>('/admin/site')).data),
+  async site() {
+    try {
+      return unwrap((await api.get<ApiResponse<Site>>('/admin/site')).data);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+      throw error;
+    }
+  },
+  createSite: async (body: { data: SiteData }) =>
+    unwrap((await api.post<ApiResponse<Site>>('/admin/site', body)).data),
   saveSite: async (body: { version: number; data: SiteData }) =>
     unwrap((await api.patch<ApiResponse<Site>>('/admin/site', body)).data),
   list: async <R extends Resource>(resource: R) =>

@@ -1,4 +1,6 @@
-import type { InputMap, ProjectTemplate, Resource } from '@/types/admin';
+import { getProjectLinkHref } from '@/components/projects/projectUrls';
+
+import type { InputMap, ProjectTemplate, Resource, WorkContent } from '@/types/admin';
 
 export type Field = {
   label: string;
@@ -12,6 +14,7 @@ export type Field = {
   fields?: Record<string, Field>;
   item?: Field;
   maxItems?: number;
+  itemTitleKey?: string;
 };
 const text = (label: string, extra: Partial<Field> = {}): Field => ({
   label,
@@ -75,6 +78,29 @@ const section = object('섹션', {
     true,
   ),
 });
+const slugPattern = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const image = (label: string): Field =>
+  text(label, {
+    maxLength: 2048,
+    optional: true,
+    hint: 'http/https 주소 또는 /로 시작하는 사이트 이미지 경로',
+  });
+const workSections = (label: string, itemLabel: string) =>
+  workList(label, itemLabel, {
+    title: text('제목'),
+    description: paragraph('설명'),
+    imageSrc: image('이미지 경로'),
+    alt: text('이미지 대체 텍스트', { optional: true }),
+  });
+function workList(
+  label: string,
+  itemLabel: string,
+  fields: Record<string, Field>,
+  itemTitleKey = 'title',
+): Field {
+  return { ...array(label, object(itemLabel, fields), 50), itemTitleKey };
+}
+
 export const PROJECT_FIELDS: Record<ProjectTemplate, Field> = {
   'case-study': object('케이스 스터디', {
     overview: object('개요', { title: text('개요 제목'), detail: paragraphs('개요 문단') }),
@@ -152,6 +178,50 @@ export const PROJECT_FIELDS: Record<ProjectTemplate, Field> = {
       200,
     ),
   }),
+  work: object('업무 경험 상세', {
+    overview: paragraphs('서비스 소개'),
+    journey: workList('역할의 변화', '여정', {
+      period: text('기간'),
+      title: text('제목'),
+      description: paragraph('설명'),
+    }),
+    achievements: workList(
+      '핵심 성과',
+      '성과',
+      {
+        value: text('성과 수치 또는 값'),
+        label: text('성과 제목'),
+        description: paragraph('설명'),
+      },
+      'label',
+    ),
+    architecture: workSections('서비스 구조', '구조 설명'),
+    cases: workList('상세 사례', '사례', {
+      slug: text('사례 주소', {
+        maxLength: 120,
+        pattern: slugPattern,
+        hint: '영문 소문자·숫자·하이픈으로 입력하세요. 변경하면 기존 링크가 끊깁니다.',
+      }),
+      title: text('사례 제목'),
+      summary: paragraph('사례 요약'),
+      isPublished: { label: '사례 공개', type: 'checkbox' },
+      sections: workSections('사례 본문', '본문 섹션'),
+    }),
+    technologies: workList(
+      '기술 스택',
+      '기술 그룹',
+      {
+        group: text('그룹 이름'),
+        names: text('기술 이름'),
+        description: paragraph('설명'),
+      },
+      'group',
+    ),
+    retrospective: workList('회고', '회고', {
+      title: text('제목'),
+      description: paragraph('설명'),
+    }),
+  }),
   none: object('상세 콘텐츠 없음', {}),
 };
 export const CONTENT_FIELDS: Record<Resource | 'site', Field> = {
@@ -212,7 +282,7 @@ export const CONTENT_FIELDS: Record<Resource | 'site', Field> = {
   projects: object('프로젝트', {
     slug: text('슬러그', {
       maxLength: 120,
-      pattern: '[a-z0-9]+(?:-[a-z0-9]+)*',
+      pattern: slugPattern,
       hint: '영문 소문자·숫자·하이픈. 생성 후 변경할 수 없습니다.',
     }),
     title: text('프로젝트 제목'),
@@ -290,3 +360,29 @@ export const EMPTY_CONTENT = {
     content: PROJECT_CONTENT['case-study'],
   },
 } as InputMap;
+
+export const EMPTY_WORK_PROJECT: InputMap['projects'] = {
+  ...EMPTY_CONTENT.projects,
+  category: 'work',
+  template: 'work',
+  content: PROJECT_CONTENT.work,
+};
+
+export function workContentError(content: WorkContent): string | undefined {
+  const slugs = new Set<string>();
+  for (const entry of content.cases) {
+    if (slugs.has(entry.slug)) return `상세 사례 주소가 중복됩니다. ${entry.slug}`;
+    slugs.add(entry.slug);
+  }
+
+  const sections = [...content.architecture, ...content.cases.flatMap((entry) => entry.sections)];
+  for (const section of sections) {
+    const src = section.imageSrc;
+    if (!src) continue;
+
+    const valid = src.startsWith('/')
+      ? !src.startsWith('//') && !/[\\\s?#]/.test(src) && !src.split('/').includes('..')
+      : Boolean(getProjectLinkHref(src));
+    if (!valid) return `“${section.title}”의 이미지 경로를 확인해주세요.`;
+  }
+}
