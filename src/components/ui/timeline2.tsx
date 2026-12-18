@@ -2,7 +2,7 @@
 
 import React, { memo, useCallback, useState } from 'react';
 
-// Helper components with refined icons
+// 타임라인 아이콘
 const ChevronDown = (props: React.SVGProps<SVGSVGElement>) => (
   <svg
     {...props}
@@ -58,7 +58,7 @@ export const Palette = (props: React.SVGProps<SVGSVGElement>) => (
   </svg>
 );
 
-// Shadcn-style Badge component
+// 기간 옆에 표시하는 배지
 const Badge = ({
   children,
   className = '',
@@ -83,7 +83,6 @@ const Badge = ({
   );
 };
 
-// --- TYPES ---
 export type IconType = React.ComponentType<React.SVGProps<SVGSVGElement>>;
 
 export interface TimelineItemData {
@@ -91,7 +90,7 @@ export interface TimelineItemData {
   title: string;
   type: string;
   duration: string;
-  icon: IconType;
+  icon: IconType | string;
   responsibilities: string[];
   skills: string[];
 }
@@ -104,67 +103,25 @@ interface ProfessionalTimelineProps {
   expandMode?: ExpandMode;
 }
 
-// --- MOCK DATA ---
-const timelineData: TimelineItemData[] = [
-  {
-    id: 'prof-exp-1',
-    title: 'Senior Frontend Developer',
-    type: 'Full-time',
-    duration: '10.2022—Present',
-    icon: Code,
-    responsibilities: [
-      'Lead development of complex React applications with TypeScript.',
-      'Architect scalable frontend solutions using Next.js and modern tooling.',
-      'Mentor junior developers and conduct code reviews.',
-      'Collaborate with design and backend teams to deliver high-quality products.',
-    ],
-    skills: ['React', 'TypeScript', 'Next.js', 'Tailwind CSS', 'GraphQL'],
-  },
-  {
-    id: 'prof-exp-2',
-    title: 'UI Design Lead',
-    type: 'Full-time',
-    duration: '10.2022—Present',
-    icon: Palette,
-    responsibilities: [
-      'Ensure UI/UX consistency and high-quality standards.',
-      'Design intuitive, user-focused interfaces aligned with business goals.',
-      'Define and establish a cohesive UI style for the company.',
-    ],
-    skills: ['Creativity', 'UI/UX Design', 'Figma'],
-  },
-  {
-    id: 'prof-exp-3',
-    title: 'Frontend Developer',
-    type: 'Full-time',
-    duration: '03.2021—09.2022',
-    icon: Code,
-    responsibilities: [
-      'Developed responsive web applications using React and Vue.js.',
-      'Implemented pixel-perfect designs from Figma mockups.',
-      'Optimized application performance and user experience.',
-      'Collaborated in an agile development environment.',
-    ],
-    skills: ['React', 'Vue.js', 'JavaScript', 'CSS', 'HTML'],
-  },
-];
-
-// --- COMPONENTS ---
 interface TimelineItemContentProps {
   item: TimelineItemData;
 }
 
 const TimelineItemContent = memo(function TimelineItemContent({ item }: TimelineItemContentProps) {
   return (
-    <div className="animate-in slide-in-from-top-1 mt-6 space-y-6 duration-200">
-      <div className="space-y-3">
-        {item.responsibilities.map((responsibility, idx) => (
-          <div key={`${item.id}-resp-${idx}`} className="group flex items-start gap-3">
-            <div className="bg-foreground/70 group-hover:bg-foreground mt-2 size-1.5 shrink-0 rounded-full transition-colors duration-200" />
-            <p className="text-foreground text-sm leading-relaxed">{responsibility}</p>
-          </div>
-        ))}
-      </div>
+    <div className="animate-in slide-in-from-top-1 mt-6 flex flex-col gap-6 duration-200">
+      {item.responsibilities.length > 0 && (
+        <div className="flex flex-col gap-3">
+          {item.responsibilities.map((responsibility, idx) => (
+            <div key={`${item.id}-resp-${idx}`} className="group flex items-start gap-3">
+              <div className="bg-foreground/70 group-hover:bg-foreground mt-2 size-1.5 shrink-0 rounded-full transition-colors duration-200" />
+              <p className="text-foreground text-sm leading-relaxed whitespace-pre-line">
+                {responsibility}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       {item.skills.length > 0 && (
         <div className="border-border/60 flex flex-wrap gap-2 border-t pt-2">
@@ -191,21 +148,22 @@ interface TimelineItemProps {
 }
 
 const TimelineItem = memo(function TimelineItem({ item, expanded, onToggle }: TimelineItemProps) {
-  const Icon = item.icon;
+  // 서버에서 전달된 아이콘 이름은 클라이언트에서 컴포넌트로 변환합니다.
+  const Icon = typeof item.icon === 'string' ? (item.icon === 'Code' ? Code : Palette) : item.icon;
   const headerId = `timeline-header-${item.id}`;
   const contentId = `timeline-content-${item.id}`;
 
   return (
     <div className="group relative">
-      {/* Connecting line */}
+      {/* 타임라인 연결선 */}
       <div className="bg-foreground/20 absolute top-14 bottom-0 left-6 w-[2px]" />
 
-      {/* Timeline node */}
+      {/* 타임라인 점 */}
       <div className="border-foreground/50 bg-background absolute top-6 left-4 z-10 flex size-4 items-center justify-center rounded-full border-2 transition-all duration-200">
         <div className="bg-foreground/80 size-2 rounded-full transition-opacity duration-200 group-hover:opacity-100" />
       </div>
 
-      {/* Main content card */}
+      {/* 경험 카드 */}
       <div className="mb-8 ml-12">
         <div
           className={`border-border/60 bg-primary/20 rounded-lg border transition-all duration-200 ${expanded ? 'shadow-sm' : 'shadow-none hover:shadow-sm'} `}
@@ -218,7 +176,7 @@ const TimelineItem = memo(function TimelineItem({ item, expanded, onToggle }: Ti
             aria-controls={contentId}
           >
             <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 space-y-2">
+              <div className="flex flex-1 flex-col gap-2">
                 <div className="flex items-center gap-3">
                   <div className="bg-primary/50 rounded-md p-2">
                     <Icon className="text-foreground size-4" />
@@ -261,7 +219,6 @@ const TimelineItem = memo(function TimelineItem({ item, expanded, onToggle }: Ti
 });
 TimelineItem.displayName = 'TimelineItem';
 
-// --- MAIN TIMELINE ---
 export function ProfessionalTimeline({
   data,
   defaultExpandedIds,
@@ -299,26 +256,6 @@ export function ProfessionalTimeline({
           index={index}
         />
       ))}
-    </div>
-  );
-}
-
-// --- APP ENTRY POINT ---
-export default function TimelinePage2() {
-  return (
-    <div className="transition-colors duration-300">
-      <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
-        <header className="mb-12">
-          <h1 className="mb-3 text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
-            Professional Experience
-          </h1>
-          <p className="text-sm leading-relaxed text-slate-600 dark:text-slate-400">
-            A comprehensive overview of my career journey and professional achievements.
-          </p>
-        </header>
-
-        <ProfessionalTimeline data={timelineData} expandMode="multi" />
-      </div>
     </div>
   );
 }

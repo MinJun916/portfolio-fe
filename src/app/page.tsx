@@ -1,7 +1,10 @@
 import HomePage from '@/components/home';
+import PublicProvider from '@/components/shared/PublicProvider';
 
-const Home = () => {
-  return <HomePage />;
-};
-
-export default Home;
+export default function Home() {
+  return (
+    <PublicProvider>
+      <HomePage />
+    </PublicProvider>
+  );
+}

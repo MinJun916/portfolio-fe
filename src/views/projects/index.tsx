@@ -5,9 +5,26 @@ import Footer from '@/components/home/Footer';
 import ProjectCard from '@/components/home/ProjectCard';
 import SideProjectCard from '@/components/home/SideProjectCard';
 import AnimateInView from '@/components/shared/AnimateInView';
-import { etcProjectLists, projectLists, sideProjectLists } from '@/lib/projectLists';
 
-const ProjectsLandingPage = () => {
+import type { SiteData } from '@/types/admin';
+import type { PublicCard } from '@/types/public';
+
+const ProjectsLandingPage = ({ site, projects }: { site: SiteData; projects: PublicCard[] }) => {
+  const { sections } = site;
+  const majorProjects = projects.filter((project) => project.category === 'major');
+  const compactSections = [
+    {
+      category: 'side',
+      title: sections.sideProjects,
+      description: sections.sideProjectsDescription,
+    },
+    {
+      category: 'etc',
+      title: sections.etcProjects,
+      description: sections.etcProjectsDescription,
+    },
+  ];
+
   return (
     <>
       <section className="projects-list-page bg-primary-subtle flex min-h-[calc(100vh-3.5rem)] w-full flex-shrink-0 snap-start flex-col sm:min-h-[calc(100vh-4rem)]">
@@ -17,12 +34,10 @@ const ProjectsLandingPage = () => {
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
                   <h1 className="text-foreground m-0 text-2xl leading-tight font-bold tracking-tight sm:text-3xl md:text-4xl">
-                    Projects
+                    {sections.projectsPageTitle}
                   </h1>
-                  <p className="text-foreground/80 max-w-[540px] text-sm leading-relaxed sm:text-base">
-                    성능과 UX, 운영 관점을 고려해 진행한 주요 프로젝트입니다.
-                    <br />
-                    카드를 선택하면 상세 내용을 볼 수 있습니다.
+                  <p className="text-foreground/80 max-w-[540px] text-sm leading-relaxed whitespace-pre-line sm:text-base">
+                    {sections.projectsPageDescription}
                   </p>
                 </div>
                 <Link
@@ -36,65 +51,56 @@ const ProjectsLandingPage = () => {
             </header>
           </AnimateInView>
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
-            {projectLists.map((project, i) => (
-              <AnimateInView key={project.title} delay={80 + i * 80}>
-                <ProjectCard {...project} />
-              </AnimateInView>
-            ))}
-          </div>
+          {projects.length === 0 && (
+            <p className="text-muted-foreground text-sm">등록된 프로젝트가 없습니다.</p>
+          )}
 
-          <div className="projects-list-page-section-2 flex flex-col gap-8 sm:gap-10 md:gap-12">
-            <AnimateInView delay={0}>
-              <div className="flex flex-col gap-6 sm:gap-8">
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-foreground text-lg font-bold tracking-tight sm:text-xl md:text-2xl">
-                    Side Project
-                  </h2>
-                  <p className="text-foreground/80 text-sm leading-relaxed sm:text-base">
-                    새로운 도전을 위해 진행한 사이드 프로젝트입니다.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                  {sideProjectLists.map((project, i) => (
-                    <AnimateInView key={project.title} delay={80 + i * 80}>
-                      <SideProjectCard {...project} />
-                    </AnimateInView>
-                  ))}
-                </div>
-              </div>
-            </AnimateInView>
+          {majorProjects.length > 0 && (
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+              {majorProjects.map((project, i) => (
+                <AnimateInView key={project.id} delay={80 + i * 80}>
+                  <ProjectCard {...project} />
+                </AnimateInView>
+              ))}
+            </div>
+          )}
 
-            <AnimateInView delay={0}>
-              <div className="flex flex-col gap-6 sm:gap-8">
-                <div className="flex flex-col gap-1">
-                  <h2 className="text-foreground text-lg font-bold tracking-tight sm:text-xl md:text-2xl">
-                    Etc...
-                  </h2>
-                  <p className="text-foreground/80 text-sm leading-relaxed sm:text-base">
-                    그 외 참여·실험한 프로젝트나 도구입니다. 카드를 클릭하면 상세 내용을 볼 수
-                    있습니다.
-                  </p>
-                </div>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-                  {etcProjectLists.map((project, i) => {
-                    // slug는 SideProjectCard에 넘기지 않음
-                    const { slug, ...cardProps } = project;
-                    void slug;
-                    return (
-                      <AnimateInView key={project.title} delay={80 + i * 80}>
-                        <SideProjectCard {...cardProps} />
-                      </AnimateInView>
-                    );
-                  })}
-                </div>
-              </div>
-            </AnimateInView>
-          </div>
+          {projects.length > majorProjects.length && (
+            <div className="projects-list-page-section-2 flex flex-col gap-8 sm:gap-10 md:gap-12">
+              {compactSections.map(({ category, title, description }) => {
+                const categoryProjects = projects.filter(
+                  (project) => project.category === category,
+                );
+                if (categoryProjects.length === 0) return null;
+
+                return (
+                  <AnimateInView key={category} delay={0}>
+                    <div className="flex flex-col gap-6 sm:gap-8">
+                      <div className="flex flex-col gap-1">
+                        <h2 className="text-foreground text-lg font-bold tracking-tight sm:text-xl md:text-2xl">
+                          {title}
+                        </h2>
+                        <p className="text-foreground/80 text-sm leading-relaxed whitespace-pre-line sm:text-base">
+                          {description}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                        {categoryProjects.map((project, i) => (
+                          <AnimateInView key={project.id} delay={80 + i * 80}>
+                            <SideProjectCard {...project} />
+                          </AnimateInView>
+                        ))}
+                      </div>
+                    </div>
+                  </AnimateInView>
+                );
+              })}
+            </div>
+          )}
         </div>
       </section>
 
-      <Footer />
+      <Footer site={site} />
     </>
   );
 };

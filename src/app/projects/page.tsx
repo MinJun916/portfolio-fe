@@ -1,14 +1,19 @@
-import { Metadata } from 'next';
+'use client';
 
+import Header from '@/components/shared/Header';
+import { PublicStatus } from '@/components/shared/PublicProvider';
+import { useProjects, usePublicSite } from '@/hooks/usePublic';
 import ProjectsLandingPage from '@/views/projects';
 
-export const metadata: Metadata = {
-  title: 'Projects | 신민준 포트폴리오',
-  description: 'Projects | 신민준 포트폴리오',
-};
-
-const ProjectsPage = () => {
-  return <ProjectsLandingPage />;
-};
-
-export default ProjectsPage;
+export default function ProjectList() {
+  const site = usePublicSite();
+  const projects = useProjects();
+  if (!site.data || !projects.data)
+    return <PublicStatus pending={site.isPending || projects.isPending} />;
+  return (
+    <>
+      <Header site={site.data.data} />
+      <ProjectsLandingPage site={site.data.data} projects={projects.data} />
+    </>
+  );
+}

@@ -9,7 +9,7 @@ import AnimationToggle from '@/components/shared/AnimationToggle';
 import { showToast } from '@/components/shared/Sonner';
 import { Separator } from '@/components/ui/separator';
 
-const EMAIL = 'ed125248@gmail.com';
+import type { SiteData } from '@/types/admin';
 
 const NAV_LINKS = [
   { href: '#about', label: 'About' },
@@ -17,10 +17,10 @@ const NAV_LINKS = [
   { href: '#contact', label: 'Contact' },
 ];
 
-const IconLinks = () => (
+const IconLinks = ({ email, githubUrl }: Pick<SiteData['profile'], 'email' | 'githubUrl'>) => (
   <div className="flex items-center gap-4">
     <a
-      href="https://github.com/MinJun916"
+      href={githubUrl}
       target="_blank"
       rel="noopener noreferrer"
       className="text-muted-foreground hover:text-foreground transition-colors"
@@ -31,7 +31,7 @@ const IconLinks = () => (
     <button
       type="button"
       onClick={async () => {
-        await navigator.clipboard.writeText(EMAIL);
+        await navigator.clipboard.writeText(email);
         showToast({ type: 'success', title: '이메일 주소가 복사되었습니다.' });
       }}
       className="text-muted-foreground hover:text-foreground transition-colors"
@@ -42,7 +42,8 @@ const IconLinks = () => (
   </div>
 );
 
-const Header = () => {
+const Header = ({ site: { profile } }: { site: SiteData }) => {
+  const { brandName, email, githubUrl } = profile;
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const isRoot = pathname === '/';
@@ -68,7 +69,7 @@ const Header = () => {
               : closeMobileMenu
           }
         >
-          MinJun.
+          {brandName}
         </Link>
 
         {isRoot ? (
@@ -93,7 +94,7 @@ const Header = () => {
               <div className="h-5">
                 <Separator orientation="vertical" className="bg-muted-foreground/40 h-full" />
               </div>
-              <IconLinks />
+              <IconLinks email={email} githubUrl={githubUrl} />
             </nav>
             <button
               type="button"
@@ -128,7 +129,7 @@ const Header = () => {
             <div className="h-5">
               <Separator orientation="vertical" className="bg-muted-foreground/40 h-full" />
             </div>
-            <IconLinks />
+            <IconLinks email={email} githubUrl={githubUrl} />
           </div>
         )}
       </div>
@@ -151,7 +152,7 @@ const Header = () => {
           <div className="border-border/60 mt-3 flex flex-wrap items-center gap-4 border-t pt-3">
             <AnimationToggle showLabel />
             <a
-              href="https://github.com/MinJun916"
+              href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-muted-foreground hover:text-foreground flex items-center gap-2 transition-colors"
@@ -163,7 +164,7 @@ const Header = () => {
             <button
               type="button"
               onClick={async () => {
-                await navigator.clipboard.writeText(EMAIL);
+                await navigator.clipboard.writeText(email);
                 showToast({ type: 'success', title: '이메일 주소가 복사되었습니다.' });
               }}
               className="text-muted-foreground hover:text-foreground flex items-center gap-2 transition-colors"
