@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { contentService } from '@/services/admin';
 
-import type { InputMap, Resource } from '@/types/admin';
+import type { InputMap, Resource, Site, SiteData } from '@/types/admin';
 
 export function useContentList<R extends Resource>(resource: R) {
   return useQuery({
@@ -36,9 +36,12 @@ export function useSite() {
 export function useSaveSite() {
   const client = useQueryClient();
   return useMutation({
-    mutationFn: contentService.saveSite,
+    mutationFn: ({ version, data }: { version?: number; data: SiteData }) =>
+      version === undefined
+        ? contentService.createSite({ data })
+        : contentService.saveSite({ version, data }),
     onSuccess: (site) => {
-      client.setQueryData(QUERY_KEYS.site, site);
+      client.setQueryData<Site | null>(QUERY_KEYS.site, site);
     },
   });
 }

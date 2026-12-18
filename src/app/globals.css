@@ -524,3 +524,28 @@ body.animations-off .animate-in-view-fade.in-view {
     padding: 0.35rem !important;
   }
 }
+
+/* 긴 경력 본문에서는 페이지 단위로 스크롤이 고정되지 않도록 합니다. */
+html:has(.work-page) {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+.work-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+.work-link:active {
+  opacity: 0.75;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  body:not(.animations-off) .work-arrow {
+    transition: transform 150ms ease;
+  }
+
+  body:not(.animations-off) .work-link:hover .work-arrow {
+    transform: translate(12%, -12%);
+  }
+}

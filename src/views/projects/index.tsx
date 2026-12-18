@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Footer from '@/components/home/Footer';
 import ProjectCard from '@/components/home/ProjectCard';
 import SideProjectCard from '@/components/home/SideProjectCard';
+import WorkList from '@/components/home/WorkList';
 import AnimateInView from '@/components/shared/AnimateInView';
 
 import type { SiteData } from '@/types/admin';
@@ -51,10 +52,16 @@ const ProjectsLandingPage = ({ site, projects }: { site: SiteData; projects: Pub
             </header>
           </AnimateInView>
 
+          <WorkList projects={projects} />
           {projects.length === 0 && (
             <p className="text-muted-foreground text-sm">등록된 프로젝트가 없습니다.</p>
           )}
 
+          {majorProjects.length > 0 && projects.some(({ category }) => category === 'work') && (
+            <h2 className="text-foreground text-xl font-bold tracking-tight sm:text-2xl">
+              {sections.projects}
+            </h2>
+          )}
           {majorProjects.length > 0 && (
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
               {majorProjects.map((project, i) => (
@@ -65,7 +72,7 @@ const ProjectsLandingPage = ({ site, projects }: { site: SiteData; projects: Pub
             </div>
           )}
 
-          {projects.length > majorProjects.length && (
+          {projects.some(({ category }) => category === 'side' || category === 'etc') && (
             <div className="projects-list-page-section-2 flex flex-col gap-8 sm:gap-10 md:gap-12">
               {compactSections.map(({ category, title, description }) => {
                 const categoryProjects = projects.filter(

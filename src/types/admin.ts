@@ -89,10 +89,31 @@ export type CaseStudyContent = {
 export type ChangelogContent = {
   entries: { date?: string; title?: string; reason: string; action: string; result: string }[];
 };
+type WorkSection = {
+  title: string;
+  description: string;
+  imageSrc?: string;
+  alt?: string;
+};
+export type WorkContent = {
+  overview: string[];
+  journey: { period: string; title: string; description: string }[];
+  achievements: { value: string; label: string; description: string }[];
+  architecture: WorkSection[];
+  cases: {
+    slug: string;
+    title: string;
+    summary: string;
+    isPublished: boolean;
+    sections: WorkSection[];
+  }[];
+  technologies: { group: string; names: string; description: string }[];
+  retrospective: { title: string; description: string }[];
+};
 export type ProjectBase = ContentFlags & {
   slug: string;
   title: string;
-  category: 'major' | 'side' | 'etc';
+  category: 'major' | 'side' | 'etc' | 'work';
   subtitle: string | null;
   description: string | null;
   imageSrc: string | null;
@@ -106,11 +127,13 @@ export type ProjectBase = ContentFlags & {
   seo: { title?: string; description?: string };
   showOnHome: boolean;
 };
-export type ProjectInput = ProjectBase &
+type ProjectCategory = Exclude<ProjectBase['category'], 'work'>;
+export type ProjectInput = Omit<ProjectBase, 'category'> &
   (
-    | { template: 'case-study'; content: CaseStudyContent }
-    | { template: 'changelog'; content: ChangelogContent }
-    | { template: 'none'; content: Record<string, never> }
+    | { category: ProjectCategory; template: 'case-study'; content: CaseStudyContent }
+    | { category: ProjectCategory; template: 'changelog'; content: ChangelogContent }
+    | { category: ProjectCategory; template: 'none'; content: Record<string, never> }
+    | { category: 'work'; template: 'work'; content: WorkContent }
   );
 export type Resource = 'experiences' | 'tech-groups' | 'projects';
 export type InputMap = {

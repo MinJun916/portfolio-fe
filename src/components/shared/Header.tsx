@@ -58,7 +58,7 @@ const Header = ({ site: { profile } }: { site: SiteData }) => {
       <div className="mx-auto flex h-14 min-h-14 w-full max-w-[1200px] min-w-0 items-center justify-between px-4 sm:h-16 sm:px-6">
         <Link
           href="/"
-          className="text-foreground hover:text-foreground/80 text-base font-semibold tracking-tight transition-colors sm:text-lg"
+          className="text-foreground hover:text-foreground/80 max-w-1/3 truncate text-base font-semibold tracking-tight transition-colors sm:text-lg"
           onClick={
             isRoot
               ? (e) => {
@@ -111,14 +111,15 @@ const Header = ({ site: { profile } }: { site: SiteData }) => {
             </button>
           </>
         ) : (
-          <div className="flex items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             {isProjectDetail && (
               <>
                 <Link
                   href="/projects"
                   className="text-muted-foreground hover:text-foreground text-sm font-medium transition-colors"
                 >
-                  프로젝트 목록
+                  <span className="hidden sm:flex">프로젝트 목록</span>
+                  <span className="sm:hidden">목록</span>
                 </Link>
                 <div className="h-5">
                   <Separator orientation="vertical" className="bg-muted-foreground/40 h-full" />

@@ -5,8 +5,10 @@ import { isResource } from '@/constants/admin';
 
 export default async function Page({
   params,
+  searchParams,
 }: {
   params: Promise<{ resource: string; id: string }>;
+  searchParams: Promise<{ type?: string | string[] }>;
 }) {
   const { resource, id } = await params;
   if (
@@ -14,5 +16,7 @@ export default async function Page({
     (id !== 'new' && !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(id))
   )
     notFound();
-  return <ContentEditor resource={resource} id={id} />;
+  const createWork =
+    resource === 'projects' && id === 'new' && (await searchParams).type === 'work';
+  return <ContentEditor resource={resource} id={id} createWork={createWork} />;
 }
