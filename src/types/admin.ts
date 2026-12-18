@@ -1,3 +1,4 @@
+import type { WorkDiagramId } from '@/constants/work-diagrams';
 import type { ProjectLink } from '@/types/projects';
 
 export type ApiFailure = {
@@ -92,6 +93,7 @@ export type ChangelogContent = {
 type WorkSection = {
   title: string;
   description: string;
+  diagramId?: WorkDiagramId;
   imageSrc?: string;
   alt?: string;
 };
