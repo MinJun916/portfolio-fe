@@ -2,7 +2,6 @@ import { Analytics } from '@vercel/analytics/next';
 import localFont from 'next/font/local';
 
 import AnimationBodyClass from '@/components/shared/AnimationBodyClass';
-import Header from '@/components/shared/Header';
 import { Toaster } from '@/components/ui/sonner';
 
 import type { Metadata } from 'next';
@@ -16,8 +15,7 @@ const pretendard = localFont({
 });
 
 export const metadata: Metadata = {
-  title: '신민준 | Portfolio',
-  description: "MinJun Shin's portfolio",
+  title: 'Portfolio',
 };
 
 export const viewport = {
@@ -34,9 +32,8 @@ export default function RootLayout({
     <html lang="ko">
       <body className={`${pretendard.className} antialiased`}>
         <AnimationBodyClass />
-        <Header />
         {children}
-        <Toaster />
+        <Toaster position="top-center" />
         <Analytics />
       </body>
     </html>

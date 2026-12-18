@@ -5,12 +5,11 @@ import { GithubOutlined, MailOutlined } from '@ant-design/icons';
 import AnimateInView from '@/components/shared/AnimateInView';
 import { showToast } from '@/components/shared/Sonner';
 
-const EMAIL = 'ed125248@gmail.com';
-const GITHUB_URL = 'https://github.com/MinJun916';
+import type { SiteData } from '@/types/admin';
 
-const Footer = () => {
+const Footer = ({ site: { profile, contact } }: { site: SiteData }) => {
   const handleCopyEmail = async () => {
-    await navigator.clipboard.writeText(EMAIL);
+    await navigator.clipboard.writeText(profile.email);
     showToast({ type: 'success', title: '이메일 주소가 복사되었습니다.' });
   };
 
@@ -23,18 +22,16 @@ const Footer = () => {
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           <div className="flex w-full max-w-[480px] flex-col items-center gap-6 px-2 sm:gap-8">
             <AnimateInView delay={0} variant="fade-up">
-              <div className="space-y-2 sm:space-y-3">
+              <div className="flex flex-col gap-2 sm:gap-3">
                 <h2 className="text-foreground text-xl font-semibold tracking-tight sm:text-2xl md:text-3xl">
-                  Let&apos;s work together
+                  {contact.title}
                 </h2>
-                <p className="text-foreground/80 text-sm leading-relaxed sm:text-base md:text-lg">
-                  문제의 본질을 이해하고, 운영까지 고려해 설계합니다.
+                <p className="text-foreground/80 text-sm leading-relaxed whitespace-pre-line sm:text-base md:text-lg">
+                  {contact.description}
                 </p>
               </div>
-              <p className="text-muted-foreground text-sm leading-relaxed">
-                궁금한 점이 있으시면 언제든 편하게 연락주세요.
-                <br />
-                최대한 빠르게 답변 드리겠습니다.
+              <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-line">
+                {contact.message}
               </p>
 
               <div className="grid w-full grid-cols-2 gap-3 pt-2 sm:max-w-[360px] sm:gap-4">
@@ -46,11 +43,11 @@ const Footer = () => {
                   <MailOutlined className="text-foreground/70 text-2xl sm:text-3xl" />
                   <span className="text-foreground text-sm font-medium">이메일 복사</span>
                   <span className="text-muted-foreground font-mono text-[10px] sm:text-xs">
-                    {EMAIL}
+                    {profile.email}
                   </span>
                 </button>
                 <a
-                  href={GITHUB_URL}
+                  href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="border-foreground/[0.08] text-foreground hover:border-foreground/15 flex flex-col items-center justify-center gap-2 rounded-xl border bg-white/90 py-5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:py-6"
@@ -66,9 +63,7 @@ const Footer = () => {
         </div>
 
         <div className="border-foreground/[0.06] mt-auto border-t pt-8">
-          <p className="text-muted-foreground text-center text-xs">
-            © 2026 MinJun Shin. All rights reserved.
-          </p>
+          <p className="text-muted-foreground text-center text-xs">{profile.copyright}</p>
         </div>
       </div>
     </footer>

@@ -4,10 +4,13 @@ import { getToken, setToken } from '@/lib/admin-session';
 
 import type { ApiFailure, ApiResponse } from '@/types/admin';
 
-export const api = axios.create({
+const apiConfig = {
   baseURL: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api/v1',
   timeout: 15000,
-});
+};
+
+export const publicApi = axios.create({ ...apiConfig, timeout: 5000 });
+export const api = axios.create(apiConfig);
 
 api.interceptors.request.use((config) => {
   const token = getToken();

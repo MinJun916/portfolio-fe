@@ -1,22 +1,15 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 
-const TOC_ITEMS: { id: string; label: string }[] = [
-  { id: 'section-overview', label: '1. 프로젝트 개요' },
-  { id: 'section-contribution', label: '2. 핵심 기여 및 기술적 판단' },
-  { id: 'section-trouble-shooting', label: '3. 트러블 슈팅' },
-  { id: 'section-review', label: '4. 결과 및 회고' },
-  { id: 'section-peer-review', label: '5. 팀원들의 피어 리뷰' },
-  { id: 'section-tech-stack', label: '6. 기술 스택' },
-];
+type ProjectTableOfContentsProps = {
+  items: { id: string; label: string }[];
+};
 
-const ProjectTableOfContents = () => {
-  const pathname = usePathname();
+const ProjectTableOfContents = ({ items }: ProjectTableOfContentsProps) => {
   const [open, setOpen] = useState(false);
 
-  if (pathname === '/projects' || pathname.startsWith('/projects/etc')) return null;
+  if (items.length === 0) return null;
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);
@@ -37,7 +30,7 @@ const ProjectTableOfContents = () => {
             aria-label="목차"
           >
             <ul className="flex flex-col">
-              {TOC_ITEMS.map(({ id, label }) => (
+              {items.map(({ id, label }) => (
                 <li key={id}>
                   <button
                     type="button"

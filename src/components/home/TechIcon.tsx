@@ -1,8 +1,6 @@
 import Image from 'next/image';
 import StackIcon from 'tech-stack-icons';
 
-import type { IconName } from 'tech-stack-icons';
-
 /** public/techIcon 커스텀 SVG (라이브러리에 없는 아이콘) */
 const CUSTOM_ICON_SRC: Record<string, string> = {
   javascript: '/techIcon/javascript-icon.svg',
@@ -18,12 +16,14 @@ type TechIconProps = {
 };
 
 const TechIcon = ({ children, iconName }: TechIconProps) => {
-  const customSrc = iconName ? CUSTOM_ICON_SRC[iconName] : undefined;
+  // 데이터에 저장된 이름은 아이콘 객체의 프로토타입 속성에 접근할 수 없습니다.
+  const safeName = iconName && !Object.hasOwn(Object.prototype, iconName) ? iconName : undefined;
+  const customSrc = safeName ? CUSTOM_ICON_SRC[safeName] : undefined;
   const icon =
     customSrc != null ? (
       <Image src={customSrc} alt="" width={20} height={20} className="size-5 shrink-0" />
-    ) : iconName ? (
-      <StackIcon name={iconName as IconName} className="size-5 shrink-0" />
+    ) : safeName ? (
+      <StackIcon name={safeName} className="size-5 shrink-0" />
     ) : null;
 
   return (
