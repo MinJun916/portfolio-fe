@@ -9,6 +9,7 @@ import { ProjectTechTags } from '@/components/projects/projectHero/ProjectHeroMe
 import { getProjectImageSrc } from '@/components/projects/projectUrls';
 import { parseBold } from '@/lib/parseBold';
 
+import Figure from './Figure';
 import ReadingLayout from './ReadingLayout';
 
 import type { ContentMap, WorkContent } from '@/types/admin';
@@ -24,20 +25,6 @@ function Copy({ children }: { children: string }) {
     <p className="leading-[1.85] whitespace-pre-line text-stone-700 sm:text-[1.0625rem]">
       {parseBold(children)}
     </p>
-  ) : null;
-}
-
-function Figure({ section }: { section: WorkContent['architecture'][number] }) {
-  const src = getProjectImageSrc(section.imageSrc);
-  return src ? (
-    <Image
-      unoptimized
-      src={src}
-      alt={section.alt || section.title}
-      width={1200}
-      height={675}
-      className="h-auto w-full rounded-xl border border-stone-200"
-    />
   ) : null;
 }
 

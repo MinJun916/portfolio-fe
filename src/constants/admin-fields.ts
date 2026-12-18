@@ -1,4 +1,5 @@
 import { getProjectLinkHref } from '@/components/projects/projectUrls';
+import { getDiagramUrl, isWorkDiagramId, WORK_DIAGRAMS } from '@/constants/work-diagrams';
 
 import type { InputMap, ProjectTemplate, Resource, WorkContent } from '@/types/admin';
 
@@ -8,6 +9,7 @@ export type Field = {
   maxLength?: number;
   pattern?: string;
   options?: { value: string; label: string }[];
+  emptyOptionLabel?: string;
   optional?: boolean;
   nullable?: boolean;
   hint?: string;
@@ -89,6 +91,18 @@ const workSections = (label: string, itemLabel: string) =>
   workList(label, itemLabel, {
     title: text('제목'),
     description: paragraph('설명'),
+    diagramId: {
+      ...select(
+        '인터랙티브 구조도',
+        Object.entries(WORK_DIAGRAMS).map(([id, label]) => [
+          id,
+          getDiagramUrl(id) ? label : `${label} (공개 HTML 미준비)`,
+        ]),
+        true,
+      ),
+      emptyOptionLabel: '선택 안 함',
+      hint: '공개 HTML 준비 전에도 선택을 저장할 수 있어요. 그동안 표시할 이미지를 함께 등록해 주세요.',
+    },
     imageSrc: image('이미지 경로'),
     alt: text('이미지 대체 텍스트', { optional: true }),
   });
@@ -377,6 +391,10 @@ export function workContentError(content: WorkContent): string | undefined {
 
   const sections = [...content.architecture, ...content.cases.flatMap((entry) => entry.sections)];
   for (const section of sections) {
+    if (section.diagramId !== undefined && !isWorkDiagramId(section.diagramId)) {
+      return `“${section.title}”의 인터랙티브 구조도를 다시 선택해 주세요.`;
+    }
+
     const src = section.imageSrc;
     if (!src) continue;
 

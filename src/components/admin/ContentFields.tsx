@@ -254,9 +254,10 @@ function FieldEditor({ field, value, onChange, disabled, work = false }: FieldEd
           value={String(value ?? '')}
           required={required}
           disabled={disabled}
+          aria-describedby={field.hint ? `${id}-hint` : undefined}
           onChange={(event) => onChange(normalize(event.target.value))}
         >
-          {field.optional && <option value="">기본값 사용</option>}
+          {field.optional && <option value="">{field.emptyOptionLabel ?? '기본값 사용'}</option>}
           {field.options?.map((option) => (
             <option key={option.value} value={option.value}>
               {option.label}
